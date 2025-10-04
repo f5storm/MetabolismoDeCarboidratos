@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metabolismo de Carboidratos: A Energia das Células</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* == Theme Colors for Metabolism == */
+            --glicolise-color: #ef4444;      /* Red for Glycolysis (Energy spending/breaking) */
+            --regulacao-color: #f97316;    /* Orange for Regulation/Pyruvate Fates (Crossroads) */
+            --armazenamento-color: #10b981;  /* Green for Storage/Synthesis (Building) */
+
+            /* Glow/Highlight Colors for light theme */
+            --glicolise-glow: rgba(239, 68, 68, 0.2);
+            --regulacao-glow: rgba(249, 115, 22, 0.2);
+            --armazenamento-glow: rgba(16, 185, 129, 0.2);
+            
+            /* Theme Border Colors for light theme */
+            --glicolise-border: rgba(239, 68, 68, 0.4);
+            --regulacao-border: rgba(249, 115, 22, 0.4);
+            --armazenamento-border: rgba(16, 185, 129, 0.4);
+
+            /* Light Theme Palette */
+            --bg-main: #f8fafc;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+        }
+
+        html { scroll-behavior: smooth; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            color: var(--text-primary);
+            overflow-x: hidden;
+            background-color: var(--bg-main);
+            transition: background-color 0.5s ease-in-out; /* For quiz feedback */
+        }
+        
+        /* == Background color flash for Quiz == */
+        body.correct-bg { background-color: #dcfce7; }
+        body.incorrect-bg { background-color: #fee2e2; }
+
+        /* Animated background shapes */
+        .background-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            z-index: -2;
+        }
+        .light-bubble {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(140px);
+            opacity: 0.15; 
+            animation: moveBubble 35s infinite alternate;
+        }
+        .light-bubble.b1 { width: 45vw; height: 45vw; top: 5%; left: -10%; background: var(--glicolise-color); animation-duration: 40s; }
+        .light-bubble.b2 { width: 45vw; height: 45vw; top: 40%; left: 70%; background: var(--armazenamento-color); animation-duration: 35s; }
+        .light-bubble.b3 { width: 50vw; height: 50vw; top: 60%; left: 10%; background: var(--regulacao-color); animation-duration: 45s; }
+
+        @keyframes moveBubble {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(15vw, -20vh) scale(1.2); }
+        }
+        
+        /* Dynamic background glows for transitions */
+        .dynamic-bg-glow {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 150vmax;
+            height: 150vmax;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            z-index: -1;
+        }
+        #bg-glicolise { background-color: var(--glicolise-color); }
+        #bg-destinos-piruvato { background-color: var(--regulacao-color); }
+        #bg-armazenamento-glicose { background-color: var(--armazenamento-color); }
+
+        .section-container {
+            width: 100%;
+            padding: 7rem 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            position: relative;
+            z-index: 1;
+        }
+        
+        #hero { 
+            min-height: 90vh; 
+            padding-top: 2rem; 
+            padding-bottom: 2rem;
+        }
+        #hero h1 { 
+            font-size: clamp(2.8rem, 7vw, 5rem); 
+            font-weight: 800; 
+            letter-spacing: -0.05em; 
+            text-shadow: 0 0 20px rgba(0,0,0,0.05);
+        }
+        #hero p { 
+            font-size: clamp(1.1rem, 2.5vw, 1.35rem); 
+            max-width: 650px; 
+            color: var(--text-secondary);
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .section-header-card {
+            position: relative;
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 1200px;
+            width: 100%;
+            overflow: hidden;
+            z-index: 2;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.5s ease-out, transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .section-header-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .section-header-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.6);
+            z-index: 1;
+        }
+        .section-header-card > * {
+             position: relative;
+             z-index: 2;
+        }
+        .section-header-card .section-title {
+            margin-bottom: 1rem;
+        }
+        #hero .section-header-card { margin-bottom: 0; } 
+
+        .section-title { font-size: clamp(2.2rem, 5.5vw, 4rem); font-weight: 800; letter-spacing: -0.04em; color: var(--text-primary); position: relative; }
+        .section-subtitle { 
+            font-size: clamp(1rem, 2vw, 1.2rem); 
+            max-width: 700px; 
+            color: var(--text-secondary); 
+            margin-bottom: 0;
+            margin-left: auto; 
+            margin-right: auto; 
+        }
+
+        .topics-grid {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .topic-card {
+            position: relative;
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1.5rem;
+            transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.5s ease-out, transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        .topic-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .topic-card:nth-child(1) { transition-delay: 0.05s; }
+        .topic-card:nth-child(2) { transition-delay: 0.1s; }
+        .topic-card:nth-child(3) { transition-delay: 0.15s; }
+        .topic-card:nth-child(4) { transition-delay: 0.2s; }
+        .topic-card:nth-child(5) { transition-delay: 0.25s; }
+
+
+        .topic-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.6);
+            transition: box-shadow 0.4s ease;
+            z-index: 1;
+        }
+        
+        .topic-card:hover::before { 
+            box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.8);
+        }
+        
+        .topic-card > div {
+            position: relative;
+            z-index: 2;
+        }
+
+        .topic-card:hover { 
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.3); 
+        }
+        
+        .topic-card .summary { 
+            color: var(--text-primary);
+            text-shadow: none;
+            font-size: 1.125rem; 
+            font-weight: 600; 
+            padding: 1.5rem; 
+            cursor: pointer; 
+            outline: none; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+        }
+        .topic-card .summary::after { 
+            content: '+'; 
+            font-size: 1.5rem; 
+            font-weight: 400; 
+            color: var(--text-secondary);
+            text-shadow: none;
+            transition: transform 0.3s ease-in-out; 
+        }
+        .topic-card.is-open > .summary::after { transform: rotate(45deg); }
+        .topic-card.is-open > .summary { 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2); 
+        }
+        
+        .topic-content-wrapper {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+        }
+        .topic-content { 
+            padding: 1.5rem; 
+            font-size: 0.95rem; 
+            color: var(--text-secondary);
+            text-shadow: none;
+        }
+
+        .image-bubble {
+            position: relative;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 1.25rem;
+            padding: 0.75rem;
+            margin-top: 1rem;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .image-bubble:hover {
+            transform: scale(1.03);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+        .image-bubble svg {
+            width: 100%;
+            height: auto;
+            border-radius: 0.75rem;
+            display: block;
+        }
+        
+        #glicolise .topic-card.is-open {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08), inset 0 0 0 2px var(--glicolise-border);
+        }
+        #destinos-piruvato .topic-card.is-open {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08), inset 0 0 0 2px var(--regulacao-border);
+        }
+        #armazenamento-glicose .topic-card.is-open {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08), inset 0 0 0 2px var(--armazenamento-border);
+        }
+        
+        #glicolise .topic-card.is-open:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1), inset 0 0 0 2px rgba(239, 68, 68, 0.6);
+        }
+        #destinos-piruvato .topic-card.is-open:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1), inset 0 0 0 2px rgba(249, 115, 22, 0.6);
+        }
+        #armazenamento-glicose .topic-card.is-open:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1), inset 0 0 0 2px rgba(16, 185, 129, 0.6);
+        }
+        
+        .term { 
+            text-decoration: none; 
+            cursor: pointer; 
+            font-weight: 500;
+            padding: 3px 9px;
+            border-radius: 0.7rem;
+            transition: all 0.2s ease-in-out;
+            text-shadow: none;
+        }
+        #glicolise .term { background-color: var(--glicolise-glow); color: #b91c1c; }
+        #destinos-piruvato .term { background-color: var(--regulacao-glow); color: #c2410c; }
+        #armazenamento-glicose .term { background-color: var(--armazenamento-glow); color: #047857; }
+        .term:hover { 
+            filter: brightness(1.15); 
+        }
+
+        /* Modal Styling */
+        #modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(248, 250, 252, 0.5);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+            z-index: 1000;
+        }
+        #modal-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.4s ease;
+        }
+        
+        #modal-content {
+            background: rgba(255, 255, 255, 0.55); 
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: var(--text-primary);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15);
+            border-radius: 2rem;
+            position: relative;
+            width: 90%;
+            max-width: 500px;
+            transform: scale(0.95);
+            transition: transform 0.4s ease;
+            overflow: hidden; 
+        }
+        
+        #modal-content.image-modal {
+             max-width: 650px;
+        }
+        
+        #modal-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.6);
+            z-index: 1;
+        }
+
+        #modal-overlay.visible #modal-content { 
+            transform: scale(1);
+        }
+        
+        #modal-content.theme-glicolise { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15), inset 0 0 0 2px var(--glicolise-border); }
+        #modal-content.theme-destinos-piruvato { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15), inset 0 0 0 2px var(--regulacao-border); }
+        #modal-content.theme-armazenamento-glicose { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15), inset 0 0 0 2px var(--armazenamento-border); }
+        
+        #modal-header, #modal-description {
+            position: relative;
+            z-index: 2;
+        }
+
+        #modal-header {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            background: transparent;
+            text-align: center;
+            padding: 1.5rem 3.5rem;
+        }
+        
+        #modal-title { 
+            font-size: 1.75rem; 
+            font-weight: 700; 
+            text-shadow: none;
+        }
+        #modal-header.theme-glicolise #modal-title { color: var(--glicolise-color); }
+        #modal-header.theme-destinos-piruvato #modal-title { color: var(--regulacao-color); }
+        #modal-header.theme-armazenamento-glicose #modal-title { color: var(--armazenamento-color); }
+        
+        #modal-description { font-size: 1.05rem; color: var(--text-secondary); line-height: 1.7; padding: 1.5rem 2rem 2rem 2rem; }
+        
+        #modal-image-container {
+            padding: 1.5rem;
+            display: flex;
+            justify-content: center;
+        }
+        #modal-image-container svg {
+            width: 100%;
+            max-width: 450px;
+            height: auto;
+            border-radius: 1rem;
+        }
+
+        #modal-close-btn {
+            position: absolute;
+            top: 1rem; right: 1rem;
+            background: rgba(0,0,0,0.05);
+            border: none;
+            border-radius: 50%;
+            width: 2.5rem; height: 2.5rem;
+            cursor: pointer; 
+            transition: background-color 0.2s ease, transform 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            z-index: 3;
+        }
+        #modal-close-btn:hover { background: rgba(0,0,0,0.1); transform: scale(1.1); }
+        
+        .footer-signature { text-align: center; padding: 4rem 1rem; background-color: transparent; color: #94a3b8; }
+        ul { list-style-position: inside; padding-left: 0.5rem;}
+        li { margin-bottom: 0.5rem; }
+
+        /* == Quiz Styles == */
+        #quiz-section {
+             background: rgba(255, 255, 255, 0.2);
+             backdrop-filter: blur(15px);
+             -webkit-backdrop-filter: blur(15px);
+             border-top: 1px solid rgba(255, 255, 255, 0.3);
+             padding-bottom: 4rem;
+        }
+
+        .quiz-container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 2rem;
+            padding: 2.5rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        
+        #progress-bar-container {
+            width: 100%;
+            max-width: 800px;
+            background-color: rgba(255, 255, 255, 0.4);
+            border-radius: 9999px;
+            padding: 0.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        #progress-bar-fill {
+            height: 1.5rem;
+            background: linear-gradient(90deg, #f97316, #ef4444);
+            border-radius: 9999px;
+            transition: width 0.5s ease-in-out;
+            text-align: center;
+            color: white;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+        }
+        #progress-label {
+            text-align: center;
+            margin-top: 0.75rem;
+            margin-bottom: 2rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        
+        /* New Question Counter Display */
+        #question-counter-display {
+            position: absolute;
+            top: 2.5rem;
+            right: 2.5rem;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        #question-counter-display.facil-bg { background-color: #22c55e; }
+        #question-counter-display.media-bg { background-color: #f59e0b; }
+        #question-counter-display.dificil-bg { background-color: #ef4444; }
+        
+        /* Timer Display Styles */
+        #timer-display {
+            position: absolute;
+            top: 2.5rem;
+            left: 2.5rem;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: rgba(255,255,255,0.4);
+            border: 3px solid var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+        #timer-display.warning {
+            border-color: #f59e0b;
+            color: #b45309;
+            transform: scale(1.1);
+        }
+        #timer-display.danger {
+            border-color: #ef4444;
+            color: #991b1b;
+            transform: scale(1.1);
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        
+        #quiz-question {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2rem;
+            padding: 0 96px; /* Space for timer and difficulty */
+            text-align: center;
+        }
+        
+        #quiz-options {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .quiz-option {
+            background-color: rgba(255,255,255,0.7);
+            border: 1px solid rgba(0,0,0,0.05);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.2s ease-out, box-shadow 0.2s ease-out, background-color 0.2s ease-out;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.07);
+            will-change: transform, box-shadow;
+        }
+
+        .quiz-option:hover {
+            transform: translateY(-3px);
+            background-color: white;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .quiz-option.disabled { cursor: not-allowed; opacity: 0.7; }
+        .quiz-option.correct-answer {
+            border-color: #22c55e;
+            background-color: #f0fdf4;
+            color: #15803d;
+            font-weight: 600;
+        }
+        .quiz-option.incorrect-answer {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+            color: #b91c1c;
+            font-weight: 600;
+        }
+        
+        /* === NEW AND MODIFIED BUTTON STYLES === */
+        #quiz-start-btn, #restart-quiz-btn {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            font-weight: 700;
+            padding: 1rem 2.5rem;
+            border-radius: 1rem;
+            font-size: 1.2rem;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        #quiz-start-btn { color: var(--text-primary); }
+        #quiz-start-btn:disabled { 
+            cursor: not-allowed; 
+            background: rgba(226, 232, 240, 0.5);
+            color: #94a3b8;
+        }
+
+        #restart-quiz-btn {
+            color: var(--regulacao-color);
+            margin-top: 2rem;
+        }
+        
+        #reset-progress-btn {
+            color: #475569; /* slate-600 */
+            background: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+
+        #quiz-start-btn:hover, #restart-quiz-btn:hover {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        #reset-progress-btn:hover {
+             color: var(--text-primary);
+             text-decoration: underline;
+        }
+        /* === END NEW STYLES === */
+        
+        #quiz-results { text-align: center; }
+        
+        #quiz-results h3 {
+             font-size: 2rem;
+             font-weight: 700;
+             margin-bottom: 1.5rem;
+        }
+
+        #quiz-percentage {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 2rem;
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: auto;
+            margin-right: auto;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .results-stats {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+            font-size: 1.1rem;
+        }
+        
+        .stat-correct, .stat-incorrect {
+            font-weight: 600;
+            color: var(--text-primary);
+            padding: 0.5rem 1.25rem;
+            border-radius: 9999px;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .stat-correct { background-color: rgba(34, 197, 94, 0.25); }
+        .stat-incorrect { background-color: rgba(239, 68, 68, 0.25); }
+        
+        #missed-topics-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem;
+            list-style: none;
+            padding: 0;
+            margin-top: 1rem;
+        }
+
+        .missed-topic-bubble {
+            background-color: #f1f5f9;
+            color: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .missed-topic-bubble:hover {
+            background-color: #e2e8f0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .missed-topic-bubble.visited-topic {
+            border-color: #22c55e;
+            background-color: #f0fdf4;
+            color: #166534;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="background-container">
+        <div class="light-bubble b1"></div>
+        <div class="light-bubble b2"></div>
+        <div class="light-bubble b3"></div>
+        <div class="dynamic-bg-glow" id="bg-glicolise"></div>
+        <div class="dynamic-bg-glow" id="bg-destinos-piruvato"></div>
+        <div class="dynamic-bg-glow" id="bg-armazenamento-glicose"></div>
+    </div>
+
+    <section id="hero" class="section-container">
+        <div class="section-header-card">
+            <h1>Metabolismo de Carboidratos</h1>
+            <p class="mt-4">Uma jornada interativa sobre como nosso corpo transforma açúcares em energia, desde a quebra da glicose até seu armazenamento estratégico.</p>
+        </div>
+    </section>
+    
+    <section id="glicolise" class="section-container">
+        <div class="section-header-card">
+            <h2 class="section-title">Glicólise: A Quebra da Glicose</h2>
+            <p class="section-subtitle">A <span class="term" data-description="Uma sequência de reações químicas que ocorrem dentro de uma célula. Cada via tem uma função específica, como quebrar moléculas para obter energia ou construir moléculas complexas.">via metabólica</span> universal que inicia o processo de extração de energia dos carboidratos, ocorrendo no <span class="term" data-description="O material gelatinoso que preenche o interior da célula, onde ocorrem muitas reações metabólicas, incluindo a glicólise.">citoplasma</span> de praticamente todas as células.</p>
+        </div>
+        <div class="topics-grid">
+            <div class="topic-card" id="topic-conceito-glicolise">
+                <div class="summary">Conceito e Importância</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        <ul>
+                            <li>A glicólise é a via que quebra uma <span class="term" data-description="A menor unidade de uma substância que mantém suas propriedades químicas. É formada por um ou mais átomos ligados entre si.">molécula</span> de glicose (6 carbonos) em duas moléculas de piruvato (3 carbonos).</li>
+                            <li>É a primeira etapa na produção de <span class="term" data-description="Adenosina Trifosfato: A principal molécula transportadora de energia nas células, usada para alimentar reações metabólicas.">ATP</span> (energia celular).</li>
+                            <li>Fornece energia de forma rápida para as células, sendo crucial para tecidos como o cérebro e músculos em atividade.</li>
+                             <li>Além de energia, gera intermediários que podem ser usados em outras vias metabólicas.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="topic-card" id="topic-fase-investimento">
+                <div class="summary">Fase de Investimento de Energia</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        <ul>
+                            <li>Nesta primeira fase (Parte I), a célula não produz energia, mas sim "investe" para preparar a glicose.</li>
+                            <li>A molécula de glicose é <span class="term" data-description="Um processo químico que adiciona um grupo fosfato a uma molécula. Isso geralmente a torna mais reativa (instável), preparando-a para as próximas reações.">fosforilada</span> duas vezes, tornando-a mais instável e pronta para a quebra.</li>
+                            <li><b>Saldo de ATP:</b> Há um consumo líquido de <span class="term" data-description="Nesta fase, duas moléculas de ATP são consumidas para adicionar grupos fosfato à molécula de glicose, um na primeira reação (Hexoquinase) e outro na terceira (Fosfofrutoquinase).">2 moléculas de ATP</span>.</li>
+                            <li><b>Produto:</b> A glicose é convertida em duas moléculas de 3 carbonos (Gliceraldeído-3-fosfato).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="topic-card" id="topic-fase-pagamento">
+                <div class="summary">Fase de Pagamento de Energia</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        <ul>
+                            <li>Nesta segunda fase (Parte II), as duas moléculas de 3 carbonos geradas anteriormente passam por reações que liberam energia.</li>
+                            <li>Cada uma dessas moléculas gera 2 ATPs.</li>
+                            <li><b>Produção Bruta de ATP:</b> Como são duas moléculas precursoras, há uma produção total de <span class="term" data-description="Cada Gliceraldeído-3-fosfato gera 2 ATPs, totalizando 4 ATPs produzidos nesta fase.">4 ATPs</span>.</li>
+                            <li><b>Produto Final:</b> Ao final desta etapa, os intermediários são convertidos em duas moléculas de <span class="term" data-description="Molécula de 3 carbonos que é o produto final da glicólise. O piruvato é uma encruzilhada metabólica crucial, e seu destino depende da presença de oxigênio.">Piruvato</span>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+             <div class="topic-card" id="topic-saldo-final">
+                <div class="summary">Saldo Final da Glicólise</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        Considerando o processo completo para uma molécula de glicose:
+                        <ul>
+                            <li><b>Produção Bruta:</b> 4 ATPs.</li>
+                            <li><b>Investimento:</b> 2 ATPs.</li>
+                            <li><b>Saldo Líquido:</b> <span class="term" data-description="Resultado da produção de 4 ATPs na fase de pagamento menos o investimento de 2 ATPs na fase de preparação.">2 ATPs</span>.</li>
+                            <li><b>Outros Produtos:</b> 2 moléculas de Piruvato e 2 moléculas de <span class="term" data-description="Nicotinamida adenina dinucleotídeo: Um transportador de elétrons crucial. Na glicólise, o NADH é produzido e pode ser usado posteriormente na respiração celular para gerar muito mais ATP.">NADH</span>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="destinos-piruvato" class="section-container">
+         <div class="section-header-card">
+            <h2 class="section-title">O Destino do Piruvato e a Regulação</h2>
+            <p class="section-subtitle">O piruvato é uma encruzilhada metabólica. Seu caminho depende da presença de oxigênio e da necessidade energética da célula, em um balanço finamente regulado.</p>
+        </div>
+        <div class="topics-grid">
+            <div class="topic-card" id="topic-destinos-piruvato-diagrama">
+                <div class="summary">Tabela: Os Destinos do Piruvato</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        <div class="overflow-x-auto rounded-lg border border-orange-200/50">
+                            <table class="w-full text-left text-sm">
+                                <thead>
+                                    <tr class="bg-orange-100/50">
+                                        <th class="p-2 font-semibold text-orange-800">Condição</th>
+                                        <th class="p-2 font-semibold text-orange-800">Destino</th>
+                                        <th class="p-2 font-semibold text-orange-800">Resultado</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="align-middle divide-y divide-orange-200/50">
+                                    <tr>
+                                        <td class="p-2"><span class="term" data-description="Condição em que há oxigênio disponível para as reações celulares.">Aeróbica</span></td>
+                                        <td class="p-2"><span class="term" data-description="Molécula chave que serve como combustível para o Ciclo de Krebs.">Acetil-CoA</span></td>
+                                        <td class="p-2">Energia máxima (<span class="term" data-description="Via metabólica que oxida o Acetil-CoA para produzir moléculas ricas em energia.">Ciclo de Krebs</span>)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2"><span class="term" data-description="Condição sem oxigênio suficiente, forçando a célula a usar vias rápidas para gerar energia.">Anaeróbica</span> (Músculos)</td>
+                                        <td class="p-2"><span class="term" data-description="Produto associado à fadiga muscular durante exercício intenso.">Lactato</span></td>
+                                        <td class="p-2">Energia rápida (Regenera <span class="term" data-description="Coenzima essencial que precisa ser reciclada para que a glicólise continue.">NAD⁺</span>)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2"><span class="term" data-description="Condição sem oxigênio suficiente, forçando a célula a usar vias rápidas para gerar energia.">Anaeróbica</span> (Leveduras)</td>
+                                        <td class="p-2"><span class="term" data-description="Álcool produzido no processo de fermentação.">Etanol</span></td>
+                                        <td class="p-2">Fermentação alcoólica</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="topic-card" id="topic-respiracao-aerobica">
+                <div class="summary">Respiração Aeróbica: Máxima Energia</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        <ul>
+                            <li><b>Situação:</b> Ocorre na presença de oxigênio (condições <span class="term" data-description="Refere-se a processos que requerem a presença de oxigênio para ocorrer.">aeróbicas</span>).</li>
+                            <li>O piruvato é transportado para a <span class="term" data-description="Considerada a 'usina de força' da célula. É uma organela onde ocorrem as etapas finais da respiração celular, produzindo a maior parte do ATP do corpo.">mitocôndria</span> e convertido em <span class="term" data-description="Molécula central no metabolismo, formada a partir da degradação de carboidratos, lipídios e proteínas. Ela alimenta o Ciclo de Krebs.">Acetil-CoA</span>.</li>
+                            <li>O Acetil-CoA entra no <span class="term" data-description="Também conhecido como Ciclo do Ácido Cítrico, é a principal via para a oxidação completa de Acetil-CoA, gerando uma grande quantidade de NADH e FADH₂, que por sua vez produzirão muito ATP na cadeia respiratória.">Ciclo de Krebs</span>, onde é completamente oxidado.</li>
+                            <li><b>Finalidade:</b> Esta é a via que permite a extração máxima de energia da glicose, produzindo uma quantidade muito maior de ATP do que a glicólise sozinha.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="topic-card" id="topic-fermentacao-lactica">
+                <div class="summary">Fermentação Láctica: Energia Rápida</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        <ul>
+                            <li><b>Situação:</b> Ocorre em condições de baixa ou nenhuma disponibilidade de oxigênio (<span class="term" data-description="Refere-se a processos que ocorrem na ausência de oxigênio.">anaeróbicas</span>).</li>
+                            <li>É comum em músculos durante exercícios físicos intensos e de curta duração, quando a demanda por energia supera o fornecimento de oxigênio.</li>
+                            <li>O piruvato é convertido em <span class="term" data-description="Produto da fermentação do piruvato em condições anaeróbicas. Seu acúmulo no músculo contribui para a sensação de fadiga.">lactato</span>.</li>
+                             <li>Este processo regenera o NAD⁺, permitindo que a glicólise continue a produzir ATP rapidamente, mesmo sem oxigênio.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="topic-card" id="topic-regulacao-vias">
+                <div class="summary">Regulação: Glicólise vs. Gliconeogênese</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        <ul>
+                            <li>A Glicólise (quebra de glicose) e a <span class="term" data-description="Síntese de glicose a partir de precursores não-carboidratos, como lactato ou piruvato. É a via 'inversa' da glicólise e ocorre principalmente no fígado.">Gliconeogênese</span> (síntese de glicose) são reguladas de forma oposta para evitar um <span class="term" data-description="Um par de vias metabólicas opostas que, se ativas ao mesmo tempo, resultariam em um consumo líquido de energia sem nenhum benefício. A regulação impede que isso aconteça.">ciclo fútil</span>.</li>
+                            <li><b>Durante o Esforço (baixa energia):</b> Altos níveis de <span class="term" data-description="Monofosfato de Adenosina: Um sinalizador celular de 'baixa energia'. Quando os níveis de AMP estão altos, a célula precisa gerar mais ATP.">AMP</span> estimulam a glicólise e inibem a gliconeogênese.</li>
+                            <li><b>Durante o Repouso (alta energia):</b> Altos níveis de ATP e <span class="term" data-description="Um intermediário do Ciclo de Krebs. Altos níveis de citrato indicam que a célula tem energia suficiente e pode parar de quebrar glicose, favorecendo o armazenamento.">Citrato</span> inibem a glicólise e estimulam a gliconeogênese.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="topic-card" id="topic-ciclo-cori">
+                <div class="summary">Ciclo de Cori: Cooperação Músculo-Fígado</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        <ul>
+                            <li>Durante o exercício extremo, ocorre uma cooperação metabólica vital entre o músculo e o fígado.</li>
+                            <li><b>1. No Músculo:</b> A glicólise rápida produz lactato.</li>
+                            <li><b>2. No Sangue:</b> O lactato é transportado do músculo para o fígado.</li>
+                            <li><b>3. No Fígado:</b> O fígado converte o lactato de volta em glicose através da gliconeogênese.</li>
+                            <li><b>4. Retorno:</b> A nova glicose é liberada no sangue e pode ser usada novamente pelo músculo como combustível, fechando o ciclo.</li>
+                        </ul>
+                        <div class="image-bubble" id="svg-ciclo-cori" data-img-svg="true" data-img-alt="Diagrama do Ciclo de Cori" data-img-description="Este diagrama ilustra o Ciclo de Cori. No músculo (direita), a glicose é convertida em piruvato e depois em lactato pela glicólise. O lactato viaja pelo sangue até o fígado (esquerda), onde é convertido de volta em piruvato e, em seguida, em glicose pela gliconeogênese. A glicose então retorna ao músculo, completando o ciclo.">
+                           <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" class="font-sans">
+                                <title>Ciclo de Cori</title>
+                                <!-- Backgrounds -->
+                                <rect x="10" y="10" width="150" height="230" fill="#fff7ed" rx="15" />
+                                <rect x="240" y="10" width="150" height="230" fill="#fef2f2" rx="15" />
+                                <rect x="175" y="10" width="50" height="230" fill="#fce7f3" />
+                                
+                                <!-- Titles -->
+                                <text x="85" y="35" text-anchor="middle" font-weight="bold" fill="#064e3b">NO FÍGADO</text>
+                                <text x="85" y="55" text-anchor="middle" font-size="12" fill="#047857">GLICONEOGÊNESE</text>
+                                <text x="315" y="35" text-anchor="middle" font-weight="bold" fill="#991b1b">NO MÚSCULO</text>
+                                <text x="315" y="55" text-anchor="middle" font-size="12" fill="#ef4444">GLICÓLISE</text>
+                                <text x="200" y="120" text-anchor="middle" font-weight="bold" fill="#86198f" writing-mode="vertical-rl" transform="rotate(180 200 125)" font-size="16">SANGUE</text>
+
+                                <!-- Liver Side -->
+                                <text x="85" y="90" text-anchor="middle" font-size="14">Glicose</text>
+                                <path d="M 85 110 v 20" stroke="#047857" stroke-width="2" marker-start="url(#arrow-head-green)"/>
+                                <text x="85" y="150" text-anchor="middle" font-size="14">Piruvato</text>
+                                <path d="M 85 170 v 20" stroke="#047857" stroke-width="2" marker-start="url(#arrow-head-green)"/>
+                                <text x="85" y="210" text-anchor="middle" font-size="14">Lactato</text>
+                                
+                                <!-- Muscle Side -->
+                                <text x="315" y="90" text-anchor="middle" font-size="14">Glicose</text>
+                                <path d="M 315 110 v 20" stroke="#ef4444" stroke-width="2" marker-end="url(#arrow-head-red)"/>
+                                <text x="315" y="150" text-anchor="middle" font-size="14">Piruvato</text>
+                                <path d="M 315 170 v 20" stroke="#ef4444" stroke-width="2" marker-end="url(#arrow-head-red)"/>
+                                <text x="315" y="210" text-anchor="middle" font-size="14">Lactato</text>
+                                
+                                <!-- Cycle Arrows -->
+                                <path d="M 160 90 C 180 70, 220 70, 240 90" stroke="#3b82f6" stroke-width="3" fill="none" marker-end="url(#arrow-head-blue)"/>
+                                <path d="M 240 210 C 220 230, 180 230, 160 210" stroke="#3b82f6" stroke-width="3" fill="none" marker-end="url(#arrow-head-blue)"/>
+                                
+                                <defs>
+                                    <marker id="arrow-head-green" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 5 L 10 5 L 5 0 z" fill="#047857"/></marker>
+                                    <marker id="arrow-head-red" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 5 L 10 5 L 5 10 z" fill="#ef4444"/></marker>
+                                    <marker id="arrow-head-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3b82f6"/></marker>
+                                </defs>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="armazenamento-glicose" class="section-container">
+        <div class="section-header-card">
+            <h2 class="section-title">Armazenamento e Liberação de Glicose</h2>
+            <p class="section-subtitle">O corpo gerencia o excesso de glicose convertendo-a em uma reserva de fácil acesso (glicogênio) e a quebra quando os níveis de energia caem.</p>
+        </div>
+        <div class="topics-grid">
+            <div class="topic-card" id="topic-glicogenese">
+                <div class="summary">Glicogênese: Construindo a Reserva</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        <ul>
+                            <li>Glicogênese é o processo de síntese de <span class="term" data-description="Um polissacarídeo (carboidrato complexo) grande e ramificado que é a principal forma de armazenamento de glicose em animais. Fica localizado principalmente no fígado e nos músculos.">glicogênio</span> a partir de moléculas de glicose.</li>
+                            <li>Ocorre proeminentemente no fígado e nos músculos quando há um excesso de glicose, como após uma refeição rica em carboidratos.</li>
+                            <li>Armazenar glicose como glicogênio é eficiente, pois não aumenta a <span class="term" data-description="A pressão que o líquido dentro de uma célula exerce sobre a membrana celular. Muitas moléculas pequenas (como glicose) aumentam mais essa pressão do que uma molécula grande (como glicogênio), evitando que a célula 'inche'.">pressão osmótica</span> dentro da célula.</li>
+                             <li>A principal <span class="term" data-description="Substâncias químicas produzidas pelo corpo que atuam como mensageiros, viajando pela corrente sanguínea para regular a função de tecidos e órgãos distantes.">hormona</span> que estimula este processo é a <span class="term" data-description="Hormônio produzido pelo pâncreas em resposta a altos níveis de glicose no sangue. Promove a captação de glicose pelas células e seu armazenamento como glicogênio.">Insulina</span>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="topic-card" id="topic-glicogenolise">
+                <div class="summary">Glicogenólise: Liberando a Energia</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        <ul>
+                            <li>Glicogenólise é o processo de degradação do glicogênio para liberar glicose.</li>
+                            <li>Acontece em momentos de necessidade energética, como durante o jejum ou exercício físico.</li>
+                            <li><b>No Fígado:</b> O glicogênio é quebrado em glicose livre, que é liberada no sangue para manter a <span class="term" data-description="O nível ou a concentração de glicose presente na corrente sanguínea. É vital para o funcionamento do corpo, especialmente do cérebro.">glicemia</span> e nutrir outros tecidos.</li>
+                            <li><b>No Músculo:</b> A glicose liberada é usada diretamente pelo próprio músculo como fonte rápida de ATP.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="topic-card" id="topic-regulacao-hormonal">
+                <div class="summary">Regulação Hormonal: Insulina vs. Glucagon</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        O balanço entre armazenamento e liberação de glicose é controlado por hormônios:
+                        <ul>
+                            <li><b>Alta Glicose (pós-refeição):</b> O pâncreas libera <b>Insulina</b>.
+                                <ul><li>A Insulina promove a captação de glicose pelas células, ativa a glicólise (uso) e a glicogênese (armazenamento).</li></ul>
+                            </li>
+                             <li><b>Baixa Glicose (jejum):</b> O pâncreas libera <span class="term" data-description="Hormônio produzido pelo pâncreas em resposta a baixos níveis de glicose no sangue. Atua principalmente no fígado, estimulando a quebra de glicogênio (glicogenólise) e a síntese de nova glicose (gliconeogênese).">Glucagon</span>.
+                                <ul><li>O Glucagon age no fígado, ativando a glicogenólise e a gliconeogênese para liberar glicose no sangue.</li></ul>
+                             </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="topic-card" id="topic-relevancia-clinica">
+                <div class="summary">Relevância Clínica</div>
+                <div class="topic-content-wrapper">
+                    <div class="topic-content">
+                        Deficiências em <span class="term" data-description="Proteínas que atuam como catalisadores biológicos, acelerando as reações químicas no corpo. Cada enzima é específica para uma determinada reação.">enzimas</span>-chave destas vias podem levar a doenças metabólicas raras, mas graves:
+                        <ul>
+                            <li><b>Deficiência de Triose Fosfato Isomerase (DTPI):</b> Uma falha na Glicólise que causa acúmulo de um intermediário tóxico, levando a anemia e problemas neuromusculares.</li>
+                            <li><b>Deficiência de Piruvato Carboxilase (DPC):</b> Um defeito no primeiro passo da Gliconeogênese. Impede a síntese de glicose a partir do piruvato, causando <span class="term" data-description="Uma condição médica caracterizada por níveis anormalmente baixos de glicose (açúcar) no sangue, o que pode levar a sintomas como fraqueza, tontura e convulsões.">hipoglicemia</span> severa e acúmulo de <span class="term" data-description="Uma substância produzida durante o metabolismo anaeróbico. Em excesso, pode tornar o sangue muito ácido, uma condição perigosa conhecida como acidose láctica.">ácido láctico</span>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="quiz-section" class="section-container">
+        <div class="section-header-card">
+            <h2 class="section-title">Teste seu Conhecimento</h2>
+            <p class="section-subtitle">Vamos ver o que você aprendeu! Responda às perguntas a seguir para testar sua compreensão sobre o metabolismo de carboidratos.</p>
+        </div>
+
+        <div id="quiz-area" class="w-full max-w-3xl flex flex-col items-center">
+            
+            <div id="progress-bar-container">
+                <div id="progress-bar-fill" style="width: 0%;">0%</div>
+            </div>
+            <div id="progress-label">Progresso: 0 de 60 questões dominadas</div>
+
+            <div id="quiz-container" class="quiz-container hidden">
+                <div id="timer-display">30</div>
+                <div id="question-counter-display"></div>
+                <h3 id="quiz-question"></h3>
+                <ul id="quiz-options"></ul>
+            </div>
+
+            <div id="quiz-results" class="quiz-container hidden">
+                <h3>Quiz Finalizado!</h3>
+                <div id="quiz-percentage">100%</div>
+                <div class="results-stats">
+                    <span id="stat-correct-count" class="stat-correct"></span>
+                    <span id="stat-incorrect-count" class="stat-incorrect"></span>
+                </div>
+                <h4 class="text-lg font-semibold mt-6 mb-2 text-slate-700">Tópicos para revisar:</h4>
+                <ul id="missed-topics-list"></ul>
+                 <button id="restart-quiz-btn">Novo Quiz</button>
+            </div>
+
+            <div id="start-area" class="flex flex-col items-center">
+                 <button id="quiz-start-btn">Começar Quiz</button>
+                 <button id="reset-progress-btn">Zerar Progresso</button>
+            </div>
+
+        </div>
+    </section>
+
+    <footer class="footer-signature">
+        <p>Feito por Rafael Chaves Sebe.</p>
+    </footer>
+
+    <div id="modal-overlay" class="fixed inset-0">
+        <div id="modal-content" class="relative">
+             <button id="modal-close-btn" class="absolute top-4 right-4 z-20">&times;</button>
+            <div id="modal-header" class="relative hidden">
+                <h3 id="modal-title"></h3>
+            </div>
+            <div id="modal-image-container" class="hidden">
+                </div>
+            <p id="modal-description"></p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Observer for section background changes
+            const bgObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    const glowId = `bg-${entry.target.id}`;
+                    const glowEl = document.getElementById(glowId);
+                    if (glowEl) {
+                        if (entry.isIntersecting) {
+                            glowEl.style.opacity = '0.25';
+                        } else {
+                            glowEl.style.opacity = '0';
+                        }
+                    }
+                });
+            }, { threshold: 0.4 }); 
+
+            document.querySelectorAll('#glicolise, #destinos-piruvato, #armazenamento-glicose').forEach(section => {
+                bgObserver.observe(section);
+            });
+
+            // Observer for card animations
+            const cardObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    } else if (entry.boundingClientRect.top > 0) {
+                        entry.target.classList.remove('visible');
+                    }
+                });
+            }, {
+                threshold: 0.01
+            });
+            document.querySelectorAll('.topic-card, .section-header-card').forEach(card => {
+                cardObserver.observe(card);
+            });
+
+            // Modal logic
+            const modalOverlay = document.getElementById('modal-overlay');
+            const modalContent = document.getElementById('modal-content');
+            const modalHeader = document.getElementById('modal-header');
+            const modalTitle = document.getElementById('modal-title');
+            const modalDescription = document.getElementById('modal-description');
+            const modalCloseBtn = document.getElementById('modal-close-btn');
+            const modalImageContainer = document.getElementById('modal-image-container');
+
+            function openModal() {
+                modalOverlay.classList.add('visible');
+                document.body.style.overflow = 'hidden';
+            }
+
+            const closeModal = () => {
+                modalOverlay.classList.remove('visible');
+                setTimeout(() => {
+                    if (!modalOverlay.classList.contains('visible')) {
+                         document.body.style.overflow = '';
+                         modalImageContainer.innerHTML = '';
+                    }
+                }, 400); 
+            };
+
+            // Event Listeners for Terms
+            document.querySelectorAll('.term').forEach(term => {
+                term.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    const title = term.textContent;
+                    const description = term.getAttribute('data-description');
+                    const parentSection = term.closest('section');
+                    let theme = 'glicolise'; 
+                    if (parentSection && parentSection.id) {
+                       if (parentSection.id === 'destinos-piruvato') theme = 'destinos-piruvato';
+                       else if (parentSection.id === 'armazenamento-glicose') theme = 'armazenamento-glicose';
+                    }
+                    
+                    modalContent.classList.remove('image-modal');
+                    modalHeader.classList.remove('hidden');
+                    modalImageContainer.classList.add('hidden');
+                    
+                    modalTitle.textContent = title;
+                    modalDescription.textContent = description;
+                    
+                    modalContent.className = 'relative'; 
+                    modalHeader.className = '';
+                    modalContent.classList.add(`theme-${theme}`);
+                    modalHeader.classList.add(`theme-${theme}`);
+                    
+                    openModal();
+                });
+            });
+
+             // Event Listeners for Images/SVGs
+            document.querySelectorAll('.image-bubble').forEach(bubble => {
+                bubble.addEventListener('click', () => {
+                    const isSvg = bubble.dataset.imgSvg === 'true';
+                    const description = bubble.dataset.imgDescription;
+                    const parentSection = bubble.closest('section');
+                     let theme = 'glicolise'; 
+                    if (parentSection && parentSection.id) {
+                       if (parentSection.id === 'destinos-piruvato') theme = 'destinos-piruvato';
+                       else if (parentSection.id === 'armazenamento-glicose') theme = 'armazenamento-glicose';
+                    }
+
+                    modalContent.classList.add('image-modal');
+                    modalHeader.classList.add('hidden');
+                    modalImageContainer.classList.remove('hidden');
+                    
+                    if (isSvg) {
+                       const svgElement = bubble.querySelector('svg');
+                       modalImageContainer.innerHTML = svgElement.outerHTML;
+                    } 
+                    
+                    modalDescription.textContent = description;
+
+                    modalContent.className = 'relative image-modal'; 
+                    modalContent.classList.add(`theme-${theme}`);
+
+                    openModal();
+                });
+            });
+
+            modalCloseBtn.addEventListener('click', closeModal);
+            modalOverlay.addEventListener('click', (event) => {
+                if (event.target === modalOverlay) closeModal();
+            });
+            
+            // Accordion logic
+            document.querySelectorAll('.topic-card .summary').forEach(summary => {
+                summary.addEventListener('click', (e) => {
+                    const card = e.currentTarget.parentElement;
+                    toggleAccordion(card);
+                });
+            });
+
+            function toggleAccordion(cardToToggle) {
+                const contentWrapper = cardToToggle.querySelector('.topic-content-wrapper');
+                const isOpen = cardToToggle.classList.contains('is-open');
+
+                const parentGrid = cardToToggle.closest('.topics-grid');
+                parentGrid.querySelectorAll('.topic-card.is-open').forEach(openCard => {
+                    if (openCard !== cardToToggle) {
+                        const otherContentWrapper = openCard.querySelector('.topic-content-wrapper');
+                        otherContentWrapper.style.maxHeight = '0px';
+                        openCard.classList.remove('is-open');
+                    }
+                });
+
+                if (isOpen) {
+                    contentWrapper.style.maxHeight = '0px';
+                    cardToToggle.classList.remove('is-open');
+                } else {
+                    const content = cardToToggle.querySelector('.topic-content');
+                    contentWrapper.style.maxHeight = content.scrollHeight + 'px';
+                    cardToToggle.classList.add('is-open');
+                }
+            }
+            
+            // ===================================
+            // == QUIZ LOGIC V4
+            // ===================================
+
+            const questionBank = [
+                // --- FÁCIL: 18 Teóricas + 2 Gráficas = 20 ---
+                { id: 1, difficulty: 'Fácil', question: "Qual é o principal objetivo da Glicólise?", topic: "Conceito e Importância", options: ["Sintetizar glicose", "Armazenar gordura", "Quebrar a glicose para gerar energia (ATP)", "Produzir hormônios"], correctAnswer: 2 },
+                { id: 2, difficulty: 'Fácil', question: "Onde ocorre a Glicólise dentro da célula?", topic: "Conceito e Importância", options: ["Na mitocôndria", "No núcleo", "No citoplasma", "Na membrana celular"], correctAnswer: 2 },
+                { id: 3, difficulty: 'Fácil', question: "Quantas moléculas de ATP são consumidas na Fase de Investimento da Glicólise?", topic: "Fase de Investimento de Energia", options: ["Nenhuma", "1", "2", "4"], correctAnswer: 2 },
+                { id: 4, difficulty: 'Fácil', question: "Qual é o produto final da Glicólise?", topic: "Fase de Pagamento de Energia", options: ["Glicose", "Lactato", "Duas moléculas de Piruvato", "Acetil-CoA"], correctAnswer: 2 },
+                { id: 5, difficulty: 'Fácil', question: "Qual é o saldo líquido de ATP produzido na Glicólise?", topic: "Saldo Final da Glicólise", options: ["0 ATP", "2 ATPs", "4 ATPs", "36 ATPs"], correctAnswer: 1 },
+                { id: 6, difficulty: 'Fácil', question: "Em condições aeróbicas (com oxigênio), o piruvato é convertido em qual molécula antes de entrar no Ciclo de Krebs?", topic: "Respiração Aeróbica: Máxima Energia", options: ["Lactato", "Etanol", "Glicogênio", "Acetil-CoA"], correctAnswer: 3 },
+                { id: 7, difficulty: 'Fácil', question: "A fermentação láctica ocorre em qual condição?", topic: "Fermentação Láctica: Energia Rápida", options: ["Na presença de muito oxigênio", "Em condições anaeróbicas (sem oxigênio)", "Apenas durante o sono", "Apenas no fígado"], correctAnswer: 1 },
+                { id: 8, difficulty: 'Fácil', question: "Qual hormônio é liberado em resposta a altos níveis de glicose no sangue, como após uma refeição?", topic: "Regulação Hormonal: Insulina vs. Glucagon", options: ["Glucagon", "Adrenalina", "Cortisol", "Insulina"], correctAnswer: 3 },
+                { id: 9, difficulty: 'Fácil', question: "Qual é a principal forma de armazenamento de glicose em animais?", topic: "Glicogênese: Construindo a Reserva", options: ["Amido", "Gordura", "Glicogênio", "Proteína"], correctAnswer: 2 },
+                { id: 10, difficulty: 'Fácil', question: "O processo de quebra do glicogênio para liberar glicose é chamado de:", topic: "Glicogenólise: Liberando a Energia", options: ["Glicólise", "Glicogênese", "Gliconeogênese", "Glicogenólise"], correctAnswer: 3 },
+                { id: 11, difficulty: 'Fácil', question: "Qual hormônio estimula o fígado a quebrar o glicogênio quando o nível de glicose no sangue está baixo?", topic: "Regulação Hormonal: Insulina vs. Glucagon", options: ["Insulina", "Glucagon", "Testosterona", "Aldosterona"], correctAnswer: 1 },
+                { id: 12, difficulty: 'Fácil', question: "A via que sintetiza glicose a partir de precursores não-carboidratos, como o lactato, é a:", topic: "Regulação: Glicólise vs. Gliconeogênese", options: ["Glicólise", "Gliconeogênese", "Glicogênese", "Glicogenólise"], correctAnswer: 1 },
+                { id: 13, difficulty: 'Fácil', question: "O acúmulo de qual substância no músculo está associado à fadiga durante exercícios intensos?", topic: "Fermentação Láctica: Energia Rápida", options: ["Glicose", "Piruvato", "Lactato", "ATP"], correctAnswer: 2 },
+                { id: 14, difficulty: 'Fácil', question: "O Ciclo de Cori descreve a cooperação entre quais dois órgãos?", topic: "Ciclo de Cori: Cooperação Músculo-Fígado", options: ["Coração e Pulmão", "Músculo e Fígado", "Cérebro e Rim", "Estômago e Intestino"], correctAnswer: 1 },
+                { id: 15, difficulty: 'Fácil', question: "A fermentação alcoólica, que produz etanol a partir do piruvato, é realizada por:", topic: "Fermentação Láctica: Energia Rápida", options: ["Células musculares humanas", "Neurônios", "Microrganismos como leveduras", "Células do fígado"], correctAnswer: 2 },
+                { id: 16, difficulty: 'Fácil', question: "Qual o principal papel da Insulina no metabolismo de carboidratos?", topic: "Glicogênese: Construindo a Reserva", options: ["Aumentar a glicose no sangue", "Promover a captação e armazenamento de glicose", "Quebrar o glicogênio", "Converter lactato em glicose"], correctAnswer: 1 },
+                { id: 17, difficulty: 'Fácil', question: "Em um estado de repouso e com excesso de energia, qual via metabólica é estimulada?", topic: "Regulação: Glicólise vs. Gliconeogênese", options: ["Glicólise", "Fermentação Láctica", "Gliconeogênese", "Glicogenólise"], correctAnswer: 2 },
+                { id: 18, difficulty: 'Fácil', question: "Quantas moléculas de ATP são produzidas na Fase de Pagamento da Glicólise?", topic: "Fase de Pagamento de Energia", options: ["1", "2", "3", "4"], correctAnswer: 3 },
+                // Gráficas Fáceis
+                { id: 19, difficulty: 'Fácil', isGraphic: true, question: "No diagrama do Ciclo de Cori, qual via ocorre NO MÚSCULO?", topic: "Ciclo de Cori: Cooperação Músculo-Fígado", options: ["Gliconeogênese", "Glicólise", "Produção de Ureia", "Ciclo de Krebs"], correctAnswer: 1, svgId: "svg-ciclo-cori" },
+                { id: 20, difficulty: 'Fácil', isGraphic: true, question: "Observando o Ciclo de Cori, qual substância viaja do músculo para o fígado através do sangue?", topic: "Ciclo de Cori: Cooperação Músculo-Fígado", options: ["Glicose", "Piruvato", "Lactato", "Glicogênio"], correctAnswer: 2, svgId: "svg-ciclo-cori" },
+
+                // --- MÉDIA: 18 Teóricas + 2 Gráficas = 20 ---
+                { id: 21, difficulty: 'Média', question: "Durante o esforço físico, o aumento de qual molécula sinaliza 'baixa energia' e ativa a Glicólise?", topic: "Regulação: Glicólise vs. Gliconeogênese", options: ["ATP", "Citrato", "Glicose", "AMP"], correctAnswer: 3 },
+                { id: 22, difficulty: 'Média', question: "Por que a Glicólise e a Gliconeogênese não ocorrem ao mesmo tempo na mesma célula?", topic: "Regulação: Glicólise vs. Gliconeogênese", options: ["Porque seria um ciclo fútil, consumindo energia sem resultado", "Porque elas ocorrem em compartimentos celulares diferentes", "Porque uma precisa de oxigênio e a outra não", "Porque uma só ocorre no fígado e a outra no músculo"], correctAnswer: 0 },
+                { id: 23, difficulty: 'Média', question: "No Ciclo de Cori, o fígado utiliza o lactato para realizar qual processo?", topic: "Ciclo de Cori: Cooperação Músculo-Fígado", options: ["Glicólise", "Glicogênese", "Gliconeogênese", "Fermentação"], correctAnswer: 2 },
+                { id: 24, difficulty: 'Média', question: "Além do ATP e do Piruvato, qual outra molécula importante é produzida na glicólise e carrega elétrons?", topic: "Saldo Final da Glicólise", options: ["NADH", "FADH2", "GTP", "CO2"], correctAnswer: 0 },
+                { id: 25, difficulty: 'Média', question: "Qual é a principal vantagem de converter piruvato em lactato durante o exercício intenso?", topic: "Fermentação Láctica: Energia Rápida", options: ["Produzir mais ATP diretamente", "Regenerar NAD+ para que a glicólise continue", "Eliminar o piruvato tóxico", "Produzir oxigênio para a célula"], correctAnswer: 1 },
+                { id: 26, difficulty: 'Média', question: "Altos níveis de ATP e Citrato têm qual efeito sobre a via da Glicólise?", topic: "Regulação: Glicólise vs. Gliconeogênese", options: ["Eles a estimulam fortemente", "Eles a inibem", "Eles não têm efeito", "Eles a desviam para a produção de gordura"], correctAnswer: 1 },
+                { id: 27, difficulty: 'Média', question: "O glicogênio armazenado no músculo é usado principalmente para:", topic: "Glicogenólise: Liberando a Energia", options: ["Manter a glicemia do sangue", "Fornecer energia para o cérebro", "Fornecer energia para o próprio músculo", "Ser convertido em gordura"], correctAnswer: 2 },
+                { id: 28, difficulty: 'Média', question: "Qual o papel do glicogênio hepático (do fígado)?", topic: "Glicogenólise: Liberando a Energia", options: ["Fornecer energia apenas para o fígado", "Ser uma reserva de longo prazo (meses)", "Manter os níveis de glicose no sangue estáveis entre as refeições", "Ser usado exclusivamente durante o exercício"], correctAnswer: 2 },
+                { id: 29, difficulty: 'Média', question: "A conversão de piruvato em Acetil-CoA é um passo irreversível que compromete os carbonos da glicose com qual processo?", topic: "Respiração Aeróbica: Máxima Energia", options: ["Fermentação", "Gliconeogênese", "Ciclo de Krebs e oxidação completa", "Armazenamento como glicogênio"], correctAnswer: 2 },
+                { id: 30, difficulty: 'Média', question: "Qual das seguintes situações ativaria a Glicogenólise e a Gliconeogênese no fígado?", topic: "Regulação Hormonal: Insulina vs. Glucagon", options: ["Uma refeição rica em massas", "Um período de jejum de 12 horas", "Injeção de insulina", "Um estado de repouso com muita energia"], correctAnswer: 1 },
+                { id: 31, difficulty: 'Média', question: "Após um jantar de massas, qual hormônio está elevado e qual processo de armazenamento é ativado no fígado?", topic: "Glicogênese: Construindo a Reserva", options: ["Glucagon e Glicogenólise", "Insulina e Glicogênese", "Cortisol e Glicólise", "Adrenalina e Gliconeogênese"], correctAnswer: 1 },
+                { id: 32, difficulty: 'Média', question: "Por que o armazenamento de glicose na forma de glicogênio é osmoticamente mais favorável do que como glicose livre?", topic: "Glicogênese: Construindo a Reserva", options: ["Porque o glicogênio é menor que a glicose", "Porque o glicogênio é uma molécula grande que exerce menos pressão osmótica", "Porque o glicogênio é insolúvel em água", "Porque o glicogênio não precisa de transportadores"], correctAnswer: 1 },
+                { id: 33, difficulty: 'Média', question: "Após uma refeição rica em carboidratos, qual combinação de vias estará ativa?", topic: "Regulação Hormonal: Insulina vs. Glucagon", options: ["Glicogenólise e Gliconeogênese", "Glicólise e Glicogênese", "Apenas Fermentação", "Apenas Gliconeogênese"], correctAnswer: 1 },
+                { id: 34, difficulty: 'Média', question: "Qual o resultado da oxidação de UMA molécula de Acetil-CoA no Ciclo de Krebs?", topic: "Respiração Aeróbica: Máxima Energia", options: ["1 NADH, 3 FADH2, 2 GTP", "3 NADH, 1 FADH2, 1 GTP", "2 NADH, 2 FADH2, 2 GTP", "Apenas ATP"], correctAnswer: 1 },
+                { id: 35, difficulty: 'Média', question: "O que é 'glicemia'?", topic: "Glicogenólise: Liberando a Energia", options: ["A reserva de glicogênio no fígado", "O processo de quebra da glicose", "O nível de glicose na corrente sanguínea", "A produção de lactato"], correctAnswer: 2 },
+                { id: 36, difficulty: 'Média', question: "Um atleta corre 100 metros em 10 segundos. Qual via fornece a maior parte da energia rápida para seus músculos?", topic: "Fermentação Láctica: Energia Rápida", options: ["Gliconeogênese", "Ciclo de Krebs", "Glicólise e Fermentação Láctica", "Glicogênese"], correctAnswer: 2 },
+                { id: 37, difficulty: 'Média', question: "Qual é o objetivo da Fase de Investimento da Glicólise?", topic: "Fase de Investimento de Energia", options: ["Gerar o máximo de ATP possível", "Produzir NADH", "Tornar a molécula de glicose quimicamente mais instável para a quebra", "Consumir o excesso de ATP da célula"], correctAnswer: 2 },
+                { id: 38, difficulty: 'Média', question: "Se a Glicólise produz um saldo de 2 ATPs, de onde vem a maior parte da energia (ATP) do metabolismo da glicose?", topic: "Respiração Aeróbica: Máxima Energia", options: ["Da fermentação láctica", "Da oxidação do NADH e FADH2 gerados no Ciclo de Krebs", "Do investimento inicial de ATP", "Da quebra do glicogênio"], correctAnswer: 1 },
+                // Gráficas Médias
+                { id: 39, difficulty: 'Média', isGraphic: true, question: "No Ciclo de Cori, a conversão de Lactato em Glicose no fígado é um exemplo de qual via?", topic: "Ciclo de Cori: Cooperação Músculo-Fígado", options: ["Glicogenólise", "Glicólise", "Gliconeogênese", "Glicogênese"], correctAnswer: 2, svgId: "svg-ciclo-cori" },
+                { id: 40, difficulty: 'Média', isGraphic: true, question: "A seta que sai de 'Glicose' e aponta para 'Piruvato' no lado do músculo no diagrama representa um gasto ou produção líquida de ATP?", topic: "Ciclo de Cori: Cooperação Músculo-Fígado", options: ["Produção líquida de ATP", "Gasto líquido de ATP", "Não envolve ATP", "Consome e produz a mesma quantidade"], correctAnswer: 0, svgId: "svg-ciclo-cori" },
+
+                // --- DIFÍCIL: 18 Teóricas + 2 Gráficas = 20 ---
+                { id: 41, difficulty: 'Difícil', question: "O Glucagon exerce seus efeitos principalmente sobre qual órgão?", topic: "Regulação Hormonal: Insulina vs. Glucagon", options: ["Músculo", "Cérebro", "Fígado", "Tecido Adiposo"], correctAnswer: 2 },
+                { id: 42, difficulty: 'Difícil', question: "Se você pular o café da manhã e o almoço, seu fígado começa a produzir glicose a partir de aminoácidos para alimentar o cérebro. Qual o nome desse processo?", topic: "Regulação: Glicólise vs. Gliconeogênese", options: ["Glicólise", "Glicogênese", "Gliconeogênese", "Glicogenólise"], correctAnswer: 2 },
+                { id: 43, difficulty: 'Difícil', question: "Após um treino intenso, o lactato dos músculos vai para o fígado, que o converte de volta em glicose. Como se chama este ciclo de cooperação?", topic: "Ciclo de Cori: Cooperação Músculo-Fígado", options: ["Ciclo de Krebs", "Ciclo da Ureia", "Ciclo de Cori", "Ciclo da Glicose-Alanina"], correctAnswer: 2 },
+                { id: 44, difficulty: 'Difícil', question: "Em um caso de jejum prolongado, após o esgotamento das reservas de glicogênio, qual via se torna a principal fonte de glicose para o corpo?", topic: "Regulação: Glicólise vs. Gliconeogênese", options: ["Glicólise a partir de gorduras", "Glicogenólise muscular", "Gliconeogênese hepática", "Fermentação láctica"], correctAnswer: 2 },
+                { id: 45, difficulty: 'Difícil', question: "Uma pessoa em dieta cetogênica (quase sem carboidratos) precisa fornecer glicose ao cérebro. Qual via é essencial no fígado para isso?", topic: "Regulação: Glicólise vs. Gliconeogênese", options: ["Glicogênese, a partir de gorduras", "Gliconeogênese, a partir de aminoácidos e glicerol", "Glicólise, para quebrar corpos cetônicos", "Glicogenólise, das vastas reservas de glicogênio"], correctAnswer: 1 },
+                { id: 46, difficulty: 'Difícil', question: "Por que comer muitos doces pode levar ao acúmulo de gordura?", topic: "Respiração Aeróbica: Máxima Energia", options: ["O açúcar se transforma diretamente em gordura no estômago.", "A Glicogênese excessiva se converte em tecido adiposo.", "O excesso de Acetil-CoA da Glicólise, com ATP alto, é desviado para a síntese de ácidos graxos.", "A insulina transforma o glicogênio em gordura."], correctAnswer: 2 },
+                { id: 47, difficulty: 'Difícil', question: "Um maratonista \"quebra\" (atinge a exaustão) quando seu glicogênio acaba. Por que ele não consegue manter a mesma intensidade usando apenas gordura?", topic: "Glicogenólise: Liberando a Energia", options: ["A gordura não fornece energia.", "A queima de gordura é um processo mais lento e que exige mais oxigênio.", "O corpo prefere queimar proteínas primeiro.", "A gordura só pode ser usada em anaerobiose."], correctAnswer: 1 },
+                { id: 48, difficulty: 'Difícil', question: "Qual a função da molécula UTP (Uridina Trifosfato) na via da Glicogênese?", topic: "Glicogênese: Construindo a Reserva", options: ["Fornecer energia para a primeira etapa da glicólise", "Ativar a molécula de glicose (formando UDP-Glicose) para que ela possa ser adicionada à cadeia de glicogênio", "Inibir a Glicogenólise", "É o produto final da quebra do glicogênio"], correctAnswer: 1 },
+                { id: 49, difficulty: 'Difícil', question: "Durante o Ciclo de Cori, a Gliconeogênese no fígado consome energia (ATP). De onde o fígado obtém essa energia?", topic: "Ciclo de Cori: Cooperação Músculo-Fígado", options: ["Da glicólise anaeróbica", "Da oxidação de ácidos graxos (gorduras)", "Do ATP transportado pelo sangue", "Da quebra de proteínas musculares"], correctAnswer: 1 },
+                { id: 50, difficulty: 'Difícil', question: "Um paciente em jejum apresenta hipoglicemia severa. Qual das vias abaixo está mais provavelmente deficiente?", topic: "Relevância Clínica", options: ["Glicólise", "Fermentação Alcoólica", "Glicogênese", "Gliconeogênese"], correctAnswer: 3 },
+                { id: 51, difficulty: 'Difícil', question: "Numa situação de \"luta ou fuga\", um pico de energia é sentido. Qual hormônio causa isso e o que ele estimula no músculo?", topic: "Regulação Hormonal: Insulina vs. Glucagon", options: ["Insulina; Glicogênese", "Glucagon; Gliconeogênese", "Adrenalina; Glicogenólise", "Cortisol; Lipólise"], correctAnswer: 2 },
+                { id: 52, difficulty: 'Difícil', question: "Por que a conversão de piruvato em lactato é considerada um 'beco sem saída' metabólico em mamíferos, exigindo conversão em outro tecido?", topic: "Ciclo de Cori: Cooperação Músculo-Fígado", options: ["Porque o lactato não pode ser usado por nenhuma outra via no músculo.", "Porque o lactato inibe permanentemente a glicólise.", "Porque o lactato é imediatamente excretado na urina.", "Porque o lactato não pode ser convertido de volta a piruvato dentro do músculo."], correctAnswer: 0 },
+                { id: 53, difficulty: 'Difícil', question: "A adrenalina (epinefrina) tem um efeito similar ao Glucagon no fígado, mas qual seu efeito no músculo?", topic: "Regulação Hormonal: Insulina vs. Glucagon", options: ["Inibe a glicólise e estimula a glicogênese.", "Estimula a glicogenólise para fornecer glicose para a própria contração muscular.", "Não tem efeito no músculo.", "Estimula a conversão de glicose em gordura."], correctAnswer: 1 },
+                { id: 54, difficulty: 'Difícil', question: "Qual das seguintes moléculas NÃO pode ser usada como precursor para a Gliconeogênese no fígado?", topic: "Regulação: Glicólise vs. Gliconeogênese", options: ["Lactato", "Piruvato", "Acetil-CoA derivado de gorduras", "Alguns aminoácidos"], correctAnswer: 2 },
+                { id: 55, difficulty: 'Difícil', question: "No exercício moderado e prolongado, qual é a principal fonte de energia para o músculo após os primeiros minutos?", topic: "Respiração Aeróbica: Máxima Energia", options: ["Apenas glicogênio muscular", "Apenas fermentação láctica", "Glicólise e respiração aeróbica (via Acetil-CoA)", "Apenas Gliconeogênese"], correctAnswer: 2 },
+                { id: 56, difficulty: 'Difícil', question: "A insulina promove a síntese de glicogênio no fígado. Qual via ela simultaneamente inibe para evitar um ciclo fútil?", topic: "Regulação Hormonal: Insulina vs. Glucagon", options: ["Glicólise", "Ciclo de Krebs", "Glicogenólise", "Lipogênese"], correctAnswer: 2 },
+                { id: 57, difficulty: 'Difícil', question: "Ao acordar de manhã, após horas de jejum, qual processo está ativo no seu fígado para manter sua glicemia estável?", topic: "Glicogenólise: Liberando a Energia", options: ["Glicogênese", "Glicólise", "Glicogenólise", "Fermentação Láctica"], correctAnswer: 2 },
+                { id: 58, difficulty: 'Difícil', question: "A regulação recíproca entre Glicólise e Gliconeogênese é um exemplo de qual princípio bioquímico?", topic: "Regulação: Glicólise vs. Gliconeogênese", options: ["Inibição por feedback", "Controle alostérico", "Modulação covalente", "Todos os anteriores"], correctAnswer: 3 },
+                // Gráficas Difíceis
+                { id: 59, difficulty: 'Difícil', isGraphic: true, question: "O Ciclo de Cori é energeticamente custoso para o organismo como um todo. Por que o ciclo 'gasta' mais ATP no fígado do que 'produz' no músculo?", topic: "Ciclo de Cori: Cooperação Músculo-Fígado", options: ["Porque a Gliconeogênese (no fígado) consome 6 ATPs para sintetizar glicose, enquanto a Glicólise (no músculo) gera apenas 2 ATPs líquidos.", "Porque o transporte sanguíneo consome ATP.", "Porque o músculo é mais eficiente que o fígado.", "Porque a conversão de piruvato em lactato consome ATP."], correctAnswer: 0, svgId: "svg-ciclo-cori" },
+                { id: 60, difficulty: 'Difícil', isGraphic: true, question: "Se um indivíduo tem uma deficiência na via da Gliconeogênese mostrada no fígado (lado esquerdo do diagrama), qual seria a consequência durante um jejum?", topic: "Ciclo de Cori: Cooperação Músculo-Fígado", options: ["Hiperglicemia (glicose alta)", "Acúmulo de glicogênio no músculo", "Incapacidade de manter a glicemia, levando a uma hipoglicemia perigosa", "Aumento da produção de lactato pelo fígado"], correctAnswer: 2, svgId: "svg-ciclo-cori" }
+            ];
+
+            const startBtn = document.getElementById('quiz-start-btn');
+            const restartBtn = document.getElementById('restart-quiz-btn');
+            const resetBtn = document.getElementById('reset-progress-btn'); 
+            const startArea = document.getElementById('start-area');
+            const quizContainer = document.getElementById('quiz-container');
+            const resultsContainer = document.getElementById('quiz-results');
+            const questionEl = document.getElementById('quiz-question');
+            const optionsEl = document.getElementById('quiz-options');
+            const questionCounterDisplay = document.getElementById('question-counter-display');
+            const progressBarFill = document.getElementById('progress-bar-fill');
+            const progressLabel = document.getElementById('progress-label');
+            const timerDisplay = document.getElementById('timer-display');
+            
+            let currentQuestionIndex = 0;
+            let score = 0;
+            let missedTopics = [];
+            let activeQuiz = [];
+            let correctlyAnsweredIds = [];
+
+            let questionTimer;
+            let countdownInterval;
+            const TIMER_DURATION = 30; 
+
+            function loadProgress() {
+                const savedProgress = localStorage.getItem('carbquiz_correctlyAnsweredIds');
+                correctlyAnsweredIds = savedProgress ? JSON.parse(savedProgress) : [];
+                updateProgressBar();
+                checkCompletion();
+            }
+
+            function saveProgress() {
+                localStorage.setItem('carbquiz_correctlyAnsweredIds', JSON.stringify(correctlyAnsweredIds));
+            }
+
+            function updateProgressBar() {
+                const totalQuestions = questionBank.length;
+                const answeredCount = correctlyAnsweredIds.length;
+                const percentage = totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
+                
+                progressBarFill.style.width = `${percentage}%`;
+                progressBarFill.textContent = `${percentage}%`;
+                progressLabel.textContent = `Progresso: ${answeredCount} de ${totalQuestions} questões dominadas`;
+            }
+
+            function checkCompletion() {
+                const availableQuestions = questionBank.filter(q => !correctlyAnsweredIds.includes(q.id));
+                if (availableQuestions.length === 0) {
+                    startBtn.disabled = true;
+                    startBtn.textContent = "Parabéns, você dominou tudo!";
+                } else {
+                    startBtn.disabled = false;
+                    startBtn.textContent = "Começar Quiz";
+                }
+            }
+            
+            function startQuiz() {
+                const availableQuestions = questionBank.filter(q => !correctlyAnsweredIds.includes(q.id));
+                
+                if (availableQuestions.length === 0) {
+                     checkCompletion();
+                     return;
+                }
+
+                activeQuiz = [...availableQuestions].sort(() => 0.5 - Math.random()).slice(0, 15);
+                
+                currentQuestionIndex = 0;
+                score = 0;
+                missedTopics = [];
+                
+                startArea.classList.add('hidden');
+                resultsContainer.classList.add('hidden');
+                quizContainer.classList.remove('hidden');
+                showQuestion();
+            }
+
+            function startTimer() {
+                clearTimeout(questionTimer);
+                clearInterval(countdownInterval);
+
+                let timeLeft = TIMER_DURATION;
+                timerDisplay.textContent = timeLeft;
+                timerDisplay.className = 'absolute top-10 left-10 w-11 h-11 rounded-full bg-white/40 border-2 border-slate-600 flex items-center justify-center text-base font-bold text-slate-800 transition-all duration-300 ease-in-out';
+                
+                countdownInterval = setInterval(() => {
+                    timeLeft--;
+                    timerDisplay.textContent = timeLeft;
+                    if (timeLeft <= 10 && timeLeft > 5) {
+                        timerDisplay.classList.add('warning');
+                    } else if (timeLeft <= 5) {
+                        timerDisplay.classList.add('danger');
+                    }
+                }, 1000);
+
+                questionTimer = setTimeout(() => {
+                    clearInterval(countdownInterval);
+                    handleTimeUp();
+                }, TIMER_DURATION * 1000);
+            }
+
+            function handleTimeUp() {
+                 selectAnswer(null);
+            }
+
+            function showQuestion() {
+                resetState();
+                if (currentQuestionIndex >= activeQuiz.length) {
+                    showResults();
+                    return;
+                }
+                const questionData = activeQuiz[currentQuestionIndex];
+
+                questionCounterDisplay.textContent = `${currentQuestionIndex + 1}/${activeQuiz.length}`;
+                questionCounterDisplay.classList.remove('facil-bg', 'media-bg', 'dificil-bg');
+                if (questionData.difficulty === 'Fácil') {
+                    questionCounterDisplay.classList.add('facil-bg');
+                } else if (questionData.difficulty === 'Média') {
+                    questionCounterDisplay.classList.add('media-bg');
+                } else if (questionData.difficulty === 'Difícil') {
+                    questionCounterDisplay.classList.add('dificil-bg');
+                }
+
+                if (questionData.isGraphic && questionData.svgId) {
+                    const svgContainer = document.getElementById(questionData.svgId);
+                    if (svgContainer) {
+                        const svgElement = svgContainer.querySelector('svg').cloneNode(true);
+                        svgElement.classList.add('quiz-question-svg');
+                        svgElement.style.maxWidth = '400px';
+                        svgElement.style.margin = '0 auto 1.5rem auto';
+                        svgElement.style.backgroundColor = 'rgba(255,255,255,0.4)';
+                        svgElement.style.borderRadius = '1rem';
+                        svgElement.style.padding = '0.5rem';
+                        questionEl.parentNode.insertBefore(svgElement, questionEl);
+                    }
+                }
+
+                questionEl.textContent = questionData.question;
+                
+                questionData.options.forEach((option, index) => {
+                    const li = document.createElement('li');
+                    li.textContent = option;
+                    li.classList.add('quiz-option');
+                    li.dataset.index = index;
+                    li.addEventListener('click', selectAnswer);
+                    optionsEl.appendChild(li);
+                });
+                startTimer();
+            }
+
+            function resetState() {
+                clearTimeout(questionTimer);
+                clearInterval(countdownInterval);
+                const existingSvg = quizContainer.querySelector('.quiz-question-svg');
+                if (existingSvg) {
+                    existingSvg.remove();
+                }
+                while(optionsEl.firstChild) {
+                    optionsEl.removeChild(optionsEl.firstChild);
+                }
+                document.body.classList.remove('correct-bg', 'incorrect-bg');
+            }
+            
+            function selectAnswer(e) {
+                clearTimeout(questionTimer);
+                clearInterval(countdownInterval);
+
+                const selectedOption = e ? e.target : null;
+                Array.from(optionsEl.children).forEach(option => option.removeEventListener('click', selectAnswer));
+
+                const currentQuestion = activeQuiz[currentQuestionIndex];
+                const correctIndex = currentQuestion.correctAnswer;
+                let isCorrect = false;
+
+                if(selectedOption && parseInt(selectedOption.dataset.index) === correctIndex) {
+                    isCorrect = true;
+                }
+                
+                Array.from(optionsEl.children).forEach((optionNode, index) => {
+                    optionNode.classList.add('disabled');
+                    if (index === correctIndex) {
+                        optionNode.classList.add('correct-answer');
+                    }
+                });
+
+                if (isCorrect) {
+                    score++;
+                    if(selectedOption) selectedOption.classList.add('correct-answer');
+                    document.body.classList.add('correct-bg');
+                    if (!correctlyAnsweredIds.includes(currentQuestion.id)) {
+                        correctlyAnsweredIds.push(currentQuestion.id);
+                        saveProgress();
+                        updateProgressBar();
+                    }
+                } else {
+                    if (selectedOption) {
+                        selectedOption.classList.add('incorrect-answer');
+                    }
+                    missedTopics.push(currentQuestion.topic);
+                    document.body.classList.add('incorrect-bg');
+                }
+
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    if(currentQuestionIndex < activeQuiz.length) {
+                        showQuestion();
+                    } else {
+                        showResults();
+                    }
+                }, 2500); 
+            }
+            
+            function showResults() {
+                resetState();
+                quizContainer.classList.add('hidden');
+                resultsContainer.classList.remove('hidden');
+
+                const percentage = activeQuiz.length > 0 ? Math.round((score / activeQuiz.length) * 100) : 0;
+                document.getElementById('quiz-percentage').textContent = `${percentage}%`;
+                document.getElementById('stat-correct-count').textContent = `✔️ ${score} Acertos`;
+                document.getElementById('stat-incorrect-count').textContent = `❌ ${activeQuiz.length - score} Erros`;
+                
+                const missedListEl = document.getElementById('missed-topics-list');
+                missedListEl.innerHTML = '';
+                
+                if (missedTopics.some(t => t)) {
+                     const uniqueMissedTopics = [...new Set(missedTopics.filter(t => t))];
+                     uniqueMissedTopics.forEach(topicName => {
+                         const targetCard = Array.from(document.querySelectorAll('.topic-card .summary'))
+                             .find(s => s.textContent.trim() === topicName)?.parentElement;
+                         if (targetCard) {
+                             const bubble = document.createElement('li');
+                             bubble.textContent = topicName;
+                             bubble.classList.add('missed-topic-bubble');
+                             bubble.addEventListener('click', (e) => {
+                                 e.currentTarget.classList.add('visited-topic');
+                                 targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                 if (!targetCard.classList.contains('is-open')) {
+                                     toggleAccordion(targetCard);
+                                 }
+                             });
+                             missedListEl.appendChild(bubble);
+                         }
+                     });
+                } else {
+                     const congrats = document.createElement('li');
+                     if (activeQuiz.length > 0 && score === activeQuiz.length) {
+                         congrats.textContent = "Parabéns, você acertou tudo!";
+                         congrats.classList.add('text-green-600', 'font-semibold');
+                     } else {
+                         congrats.textContent = "Você não errou nenhuma questão com tópico associado. Bom trabalho!";
+                     }
+                     missedListEl.appendChild(congrats);
+                }
+                 checkCompletion();
+            }
+            
+            function resetProgress() {
+                if (confirm("Você tem certeza que deseja zerar todo o seu progresso? Esta ação não pode ser desfeita.")) {
+                    localStorage.removeItem('carbquiz_correctlyAnsweredIds');
+                    correctlyAnsweredIds = [];
+                    updateProgressBar();
+                    checkCompletion();
+                    alert("Seu progresso foi zerado com sucesso!");
+                }
+            }
+
+            startBtn.addEventListener('click', startQuiz);
+            restartBtn.addEventListener('click', () => {
+                resultsContainer.classList.add('hidden');
+                startArea.classList.remove('hidden');
+                checkCompletion();
+            });
+            resetBtn.addEventListener('click', resetProgress);
+
+            loadProgress();
+        });
+    </script>
+</body>
+</html>
